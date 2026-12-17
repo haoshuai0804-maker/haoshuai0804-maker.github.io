@@ -85,7 +85,7 @@ function relevant(h){
  let arr=jl.filter(a=>a.person===h),gs=db.groupLinks.filter(a=>a.person===h);
  let back=gs.length?details('查看相关岗位分组',gs.map(l=>'<div>'+chip(l.job)+l.condition+'</div>').join('')):'';
  if(!arr.length&&gs.length)return back;
- return arr.length?'<h3>哪些岗位字段会用到</h3>'+fx('在 05 查看全部关联','personlink',h)+arr.map(l=>'<div class=lin>'+go(l.field,J[l.job].title+' · '+db.matrix[l.field].title)+' <small>'+(l.scope==='实例'?examples[l.example].title:l.kind)+'　'+l.reason+'</small></div>').join('')+back:'<p class=meta>尚未指定直接关系。具体岗位可在任务明确后引用此项。</p>'
+ return arr.length?'<h3>哪些岗位字段会用到</h3>'+fx('查看全部人岗关系','personlink',h)+arr.map(l=>'<div class=lin>'+go(l.field,J[l.job].title+' · '+db.matrix[l.field].title)+' <small>'+(l.scope==='实例'?examples[l.example].title:l.kind)+'　'+l.reason+'</small></div>').join('')+back:'<p class=meta>尚未指定直接关系。具体岗位可在任务明确后引用此项。</p>'
 }
 function rev(k){let n=byH[k]?.length||0;return n?btn('反查 '+n+' 条显性表现','rev',k,false,'node'):''}
 function look(o){
@@ -221,7 +221,7 @@ function profilePage(){
 }
 function jobField(id,open){
  let m=db.matrix[id],j=J[m.job],arr=jl.filter(l=>l.field===id),targets=arr.filter(l=>l.scope!=='实例'),inst=arr.filter(l=>l.scope==='实例');
- return topic(id,m.title,targets.map(l=>nm(l.person)).join('、'),(jobStepOf(m.job)?note('五步法标号',jobStepOf(m.job)):'')+fx('在 05 查看这项关系','relation',id)+note('为什么关联',m.reason+'。')+note('成立条件',m.condition+'。')+'<div class=meta>逐项核实 · 依本岗实际任务选用，允许替换适用的专业和行为样本</div>'+targets.map(l=>'<div class=lin>'+tag(l.kind)+chip(l.person)+'<small class=brief>'+safe(l.verify)+'</small>'+'</div>').join('')+(inst.length?details('查看岗位实例',inst.map(l=>'<div class=flat>'+btn(examples[l.example].title,'example',l.example,false,'plain')+note(l.role,l.condition)+chip(l.person)+go(l.observation,'看本人行为')+'</div>').join('')):''),open)
+ return topic(id,m.title,targets.map(l=>nm(l.person)).join('、'),(jobStepOf(m.job)?note('所属步骤','：'+jobStepOf(m.job)):'')+fx('查看这项岗位关系','relation',id)+note('为什么关联',m.reason+'。')+note('成立条件',m.condition+'。')+'<div class=meta>逐项核实 · 依本岗实际任务选用，允许替换适用的专业和行为样本</div>'+targets.map(l=>'<div class=lin>'+tag(l.kind)+chip(l.person)+'<small class=brief>'+safe(l.verify)+'</small>'+'</div>').join('')+(inst.length?details('查看岗位实例',inst.map(l=>'<div class=flat>'+btn(examples[l.example].title,'example',l.example,false,'plain')+note(l.role,l.condition)+chip(l.person)+go(l.observation,'看本人行为')+'</div>').join('')):''),open)
 }
 function jobStepOf(k){
  if(['B18','B19','B20','B25'].includes(k))return '01 岗位目标';
@@ -231,20 +231,20 @@ function jobStepOf(k){
  if(k==='B16'||k[0]==='O'||k[0]==='R')return '04 关键制约';
  if(k>='B26'&&k<='B34')return '02 关键任务与权重';
  if(k>='B35'&&k<='B39')return '05 分解能力';
- return '';
+ return '背景';
 }
-function jobStepCode(k){let s=jobStepOf(k);return s?(s.match(/\d\d/g)||[]).join('/'):''}
+function jobStepCode(k){let d=(jobStepOf(k).match(/\d\d/g)||[]).join('/');return d||'背景'}
 function jobs(){
  let s=state;
  $('tools').innerHTML='<div class=tools>'+Object.keys(jcat).map(k=>btn(jcat[k],'jcat',k,s.j===k)).join('')+inp('查找岗位字段或关联的人侧属性')+btn('画像匹配示例 →','profile','','','plain')+'</div><div class=meta>共 77 组、296 个字段、559 条字段关联。另有 27 条岗位实例关联。点击字段查看理由和成立条件。岗位背景用于限定场景，不能直接折算成人的能力。</div>';
- $('out').innerHTML=frameworkCard('J')+'<div class=note><span class=key>五步法编号</span>01 岗位目标 / 02 关键任务与权重 / 03 成功标准 / 04 关键制约 / 05 分解能力；岗位字段列表前的 01–05 就是所属步骤，B24、B23 会同时出现两个步骤；B01–B15、B17 属于岗位背景，不强行归入五步。</div>'+'<div class=layout style="margin-top:12px"><aside id=list class=list></aside><div id=panel class=panel></div></div>'+details('查看岗位核实规则',rels.map(([i,t,c,b])=>details(t,note('成立条件',c)+note('边界',b))).join(''));jlist()
+ $('out').innerHTML=frameworkCard('J')+'<div class=note><span class=key>查看方式</span>：上方是岗位画像五步法；左侧按 B/O/R 分组；字段前的 01–05 是所属步骤，背景组标为“背景”。</div>'+'<div class=layout style="margin-top:12px"><aside id=list class=list></aside><div id=panel class=panel></div></div>'+details('查看岗位核实规则',rels.map(([i,t,c,b])=>details(t,note('成立条件',c)+note('边界',b))).join(''));jlist()
 }
 function jlist(){
  let s=state;
  function match(f){let m=db.matrix[f];return contains(f,m.title,m.reason,m.condition,...m.targets,...m.targets.map(nm),J[m.job].title,J[m.job].area,...jl.filter(l=>l.field===f&&l.scope==='实例').map(l=>l.person+' '+nm(l.person)))}
  let ks=Object.keys(J).filter(k=>(s.q||k[0]===s.j)&&Object.keys(J[k].fields).some(match));
  if(!ks.includes(s.job))s.job=ks[0];
- $('list').innerHTML='<div class="caption meta">'+ks.length+' 组 · '+ks.reduce((n,k)=>n+Object.keys(J[k].fields).filter(match).length,0)+' 个字段</div>'+ks.map(k=>'<button data-go=job data-id="'+k+'" class="'+(s.job===k?'cur':'')+'">'+(jobStepCode(k)?'<em class=stepno>'+jobStepCode(k)+'</em> ':'')+J[k].title+'　<small>'+Object.keys(J[k].fields).filter(match).length+'</small></button>').join('');
+ let nf=ks.reduce((n,k)=>n+Object.keys(J[k].fields).filter(match).length,0); $('list').innerHTML='<div class="caption meta">当前'+jcat[s.j]+'：'+ks.length+' 组 · '+nf+' 个字段<br>全部：'+Object.keys(J).length+' 组 · '+Object.keys(db.matrix).length+' 个字段</div>'+ks.map(k=>'<button data-go=job data-id="'+k+'" class="'+(s.job===k?'cur':'')+'">'+(jobStepCode(k)?'<em class=stepno>'+jobStepCode(k)+'</em> ':'')+J[k].title+'　<small>'+Object.keys(J[k].fields).filter(match).length+'</small></button>').join('');
  let cur=$('list').querySelector('.cur');if(cur)$('list').scrollTop=cur.offsetTop-$('list').offsetTop-52;
  let k=s.job,j=J[k];if(!j){$('panel').innerHTML='未找到记录。';return}
  let group=db.groupLinks.filter(l=>l.job===k);let keys=Object.keys(j.fields).filter(match);let id=keys.includes(s.focus)?s.focus:keys[0];
